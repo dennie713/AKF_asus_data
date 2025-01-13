@@ -18,8 +18,10 @@ if __name__ == "__main__":
     ## 讀取檔案 "D:\ASUS_program_code\規格測試\有線\IPS650_G50_motion.txt"
     path1 = ['data/IPS650_G50_motion.txt'] #馬達資料.txt路徑
     path2 = ['data/IPS650_G50_mouse.txt']  #滑鼠資料.txt路徑
-    # path1 = ['IPS300_G30_F_motion.txt'] #馬達資料.txt路徑
-    # path2 = ['IPS300_G30_F_mouse.txt']  #滑鼠資料.txt路徑
+    # path1 = ['data/IPS600_G20_motion.txt'] #馬達資料.txt路徑
+    # path2 = ['data/IPS600_G20_mouse.txt']  #滑鼠資料.txt路徑
+    # path1 = ['data/motion_combine.txt'] #馬達資料.txt路徑
+    # path2 = ['data/mouse_combine.txt']  #滑鼠資料.txt路徑
     
     Motordata, Mousedata = ImportData.ImportData(path1, path2)
     MouseTime, MotorTime, mouseX, mouseY, Pos, PosCmd, Vel, VelCmd, AccCmd, TorCtrl, mousedata_data, mouse_displacement, mouse_real_Pos = Cal.Cal(Mousedata, Motordata, SamplingTime, CPI) 
@@ -52,8 +54,8 @@ if __name__ == "__main__":
     mouse_real_Pos = [x*2.54/r for x in mouse_real_Pos] # inch to rad
     # Pos_AKF_est, Vel_AKF_est, Acc_AKF_est, Q_acc, Q_vel = KF_v2.AKF_2(0.001, Pos, Vel, Acc_CFD_est)
     # Pos_AKF_est_mouse, Vel_AKF_est_mouse, Acc_AKF_est_mouse, Q_acc, Q_vel = KF_v2.AKF_2(0.001, mouse_real_Pos, Vel, Acc_CFD_est)
-    Pos_AKF_est, Vel_AKF_est, Acc_AKF_est, Q_acc, Q_vel, u_values = AKF.AKF_2(0.001, Pos, PosCmd, VelCmd, AccCmd)
-    Pos_AKF_est_mouse, Vel_AKF_est_mouse, Acc_AKF_est_mouse, Q_acc, Q_vel, u_values = AKF.AKF_2(0.001, mouse_real_Pos, PosCmd, VelCmd, AccCmd)
+    Pos_AKF_est, Vel_AKF_est, Acc_AKF_est, Q_pos, Q_acc, Q_vel, u_values, Q_0err = AKF.AKF_2(0.001, Pos, PosCmd, VelCmd, AccCmd)
+    Pos_AKF_est_mouse, Vel_AKF_est_mouse, Acc_AKF_est_mouse, Q_pos, Q_acc, Q_vel, u_values, Q_0err = AKF.AKF_2(0.001, mouse_real_Pos, PosCmd, VelCmd, AccCmd)
 
 
     ##選擇估測方法
@@ -254,7 +256,8 @@ if __name__ == "__main__":
     plt.plot(t, Vel_est_mouse_real, 'orange', label="AKF Mouse Velocity", linewidth=1)
     plt.plot(t, VelCmd, 'black', label='Motor Velocity Cmd', linewidth=1)
     plt.ylabel("Mouse Velocity (IPS)")
-    plt.legend(loc="lower center")
+    # plt.legend(loc="lower center")
+    plt.legend()
     plt.grid()
 
     # 加速度比较图
@@ -273,7 +276,8 @@ if __name__ == "__main__":
     plt.plot(t, Acc_est_mouse_real, 'orange', label="AKF Mouse Acceleration", linewidth=1)
     plt.plot(t, AccCmd, 'black', label="Motor Acceleration Cmd", linewidth=1)
     plt.ylabel("Mouse Acceleration (G)")
-    plt.legend(loc="lower center")
+    # plt.legend(loc="lower center")
+    plt.legend()
     plt.grid()
 
     # 速度误差
@@ -290,7 +294,7 @@ if __name__ == "__main__":
 
     # 位置追蹤误差
     plt.figure(15)
-    plt.plot(t, u_values)
+    plt.scatter(t, u_values)
     plt.title("Pos Tracking Error")
     plt.xlabel("Time (sec)")
     plt.ylabel("Error ")
@@ -312,9 +316,11 @@ if __name__ == "__main__":
     plt.title('Q_acc Values over Iterations')
     plt.legend(loc="upper right")
 
+    print("mean Q_pos Values = ", np.mean(Q_pos))
     print("mean Q_vel Values = ", np.mean(Q_vel))
     # print(len(Q_vel))
     print("mean Q_acc Values = ", np.mean(Q_acc))
+    print("Q@0err: ", Q_0err)
     # print(len(Q_acc))
 
     plt.show()

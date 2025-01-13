@@ -7,8 +7,8 @@ import sys
 import mousedata_add,  ImportData
 import Cal, CFD, KF_v2, zero_phase_filter, LAE
 
-path1 = ['IPS650_G50_motion.txt'] #馬達資料.txt路徑
-path2 = ['IPS650_G50_mouse.txt']  #滑鼠資料.txt路徑
+path1 = ['data/IPS650_G50_motion.txt'] #馬達資料.txt路徑
+path2 = ['data/IPS650_G50_mouse.txt']  #滑鼠資料.txt路徑
 # path1 = ['IPS300_G30_F_motion.txt'] #馬達資料.txt路徑
 # path2 = ['IPS300_G30_F_mouse.txt']  #滑鼠資料.txt路徑
 # path1 = ['D:\ASUS_program_code\控制台增強\WIRELESS\WIRELESS/1600/force\IPS500_G10_motion_1.txt'] #馬達資料.txt路徑
@@ -54,6 +54,7 @@ Pos_CFD_est, Vel_CFD_est, Acc_CFD_est = CFD.CFD(Pos)
 Pos_CFD_Cmd, Vel_CFD_Cmd, Acc_CFD_Cmd = CFD.CFD(PosCmd) 
 Pos_CFD_est_mouse, Vel_CFD_est_mouse, Acc_CFD_est_mouse = CFD.CFD(mouse_real_Pos) 
 Acc_LAE_est = LAE.LAE(Pos, 0.001)
+Acc_LAE_est_mouse = LAE.LAE(mouse_real_Pos, 0.001)
 
 zk = []
 err = []
@@ -66,12 +67,18 @@ for i in range(len(Pos)-1):
     # zk_1 = np.array([[Pos[i+1]], 
     #                 [Vel[i+1]],
     #                 [Acc_CFD_est[i+1]]])
-    zk = np.array([[PosCmd[i]], 
-                    [VelCmd[i]],
-                    [AccCmd[i]]])
-    zk_1 = np.array([[PosCmd[i+1]], 
-                    [VelCmd[i+1]],
-                    [AccCmd[i+1]]])
+    # zk = np.array([[PosCmd[i]], 
+    #                 [VelCmd[i]],
+    #                 [AccCmd[i]]])
+    # zk_1 = np.array([[PosCmd[i+1]], 
+    #                 [VelCmd[i+1]],
+    #                 [AccCmd[i+1]]])
+    zk = np.array([[mouse_real_Pos[i]], 
+                    [Vel_CFD_est_mouse[i]],
+                    [Acc_LAE_est_mouse[i]]])
+    zk_1 = np.array([[mouse_real_Pos[i+1]], 
+                    [Vel_CFD_est_mouse[i+1]],
+                    [Acc_LAE_est_mouse[i+1]]])
     A = np.array([[1, dt, 0.5*dt**2],
                   [0, 1, dt],
                   [0, 0, 1 ]])
